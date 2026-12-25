@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="jungle">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#1e5f34" />
+  <meta name="description" content="Snake Paradise - A vibrant, animated cartoon arcade Snake game with unlockable environments, skins, fruits, power-ups, and music." />
+  <title>Snake Paradise — Arcade Adventure</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%232e9d48'/%3E%3Cpath d='M16 40c0-10 8-14 16-14s16 4 16 14' fill='none' stroke='%238ef066' stroke-width='10' stroke-linecap='round'/%3E%3Ccircle cx='38' cy='25' r='9' fill='%2357d64f'/%3E%3Ccircle cx='41' cy='22' r='3' fill='white'/%3E%3Ccircle cx='42' cy='22' r='1.6' fill='%23162b17'/%3E%3Cpath d='M47 26l7-1-3 2 3 2-7-1z' fill='%23ff3b5c'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Full-viewport live animated scenery canvas -->
+  <canvas id="bgCanvas" class="bg-canvas" aria-hidden="true"></canvas>
+
+  <!-- Subtle sunlit / ambient vignette -->
+  <div class="ambient-overlay" aria-hidden="true"></div>
+
+  <!-- App Root -->
+  <div id="app" class="app-root">
+
+    <!-- ============ HOME SCREEN ============ -->
+    <section id="homeScreen" class="screen home-screen active" aria-label="Snake Paradise Home">
+      <div class="home-top-bar">
+        <div class="best-pill" id="homeBestPill" title="Your Best Score">
+          <span class="pill-icon">🏆</span>
+          <span class="pill-label">BEST</span>
+          <strong id="homeBestScore">0</strong>
+        </div>
+
+        <div class="top-actions">
+          <button id="homeMusicBtn" class="icon-btn glass-btn" data-modal="musicModal" title="Change Music" aria-label="Change Music">
+            <span class="tile-emoji-sm">🎵</span>
+          </button>
+          <button id="homeMuteBtn" class="icon-btn glass-btn" title="Mute / Unmute Audio" aria-label="Toggle Sound">
+            <span class="icon-svg" data-icon="sound-on"></span>
+          </button>
+          <button id="homeFullscreenBtn" class="icon-btn glass-btn" title="Fullscreen" aria-label="Toggle Fullscreen">
+            <span class="icon-svg" data-icon="fullscreen"></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="home-center">
+        <!-- Special Dedication Banner -->
+        <div class="dedication-pill" aria-label="Game Only For ASHIKA SHAHI THAKURI - PAARI KTI, RAJKUMARI">
+          <span class="ded-heart" aria-hidden="true">💖</span>
+          <div class="ded-stack">
+            <span class="ded-text">Game Only For <strong class="ded-name">ASHIKA SHAHI THAKURI</strong></span>
+            <span class="ded-sub">PAARI KTI, RAJKUMARI</span>
+          </div>
+          <span class="ded-heart" aria-hidden="true">💖</span>
+        </div>
+
+        <!-- Animated Cartoon Snake Paradise Logo -->
+        <div class="logo-wrap" aria-label="Snake Paradise">
+          <div class="logo-mascot" aria-hidden="true">
+            <svg viewBox="0 0 220 96" class="mascot-svg">
+              <defs>
+                <linearGradient id="mascotBody" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#8cf45c" />
+                  <stop offset="55%" stop-color="#38b849" />
+                  <stop offset="100%" stop-color="#1f7d34" />
+                </linearGradient>
+                <linearGradient id="mascotBelly" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#fff4b0" />
+                  <stop offset="100%" stop-color="#d2e86b" />
+                </linearGradient>
+                <filter id="mascotShadow" x="-15%" y="-15%" width="130%" height="140%">
+                  <feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#0b2e14" flood-opacity="0.4" />
+                </filter>
+              </defs>
+              <g filter="url(#mascotShadow)">
+                <!-- Tail coil peeking on left -->
+                <path d="M24 84 C16 62, 46 50, 74 68 C100 84, 128 84, 152 68 C172 54, 184 58, 192 78"
+                      fill="none" stroke="#185a27" stroke-width="24" stroke-linecap="round" />
+                <path d="M24 84 C16 62, 46 50, 74 68 C100 84, 128 84, 152 68 C172 54, 184 58, 192 78"
+                      fill="none" stroke="url(#mascotBody)" stroke-width="18" stroke-linecap="round" />
+                <!-- Scale diamonds -->
+                <circle cx="48" cy="60" r="3" fill="#baff8d" opacity="0.7" />
+                <circle cx="64" cy="64" r="3" fill="#baff8d" opacity="0.7" />
+                <circle cx="158" cy="64" r="3" fill="#baff8d" opacity="0.7" />
+                <!-- Animated cute snake head -->
+                <g class="mascot-head">
+                  <path d="M110 22 C132 22, 146 36, 142 54 C138 70, 120 76, 102 74 C86 72, 74 60, 76 44 C78 29, 92 22, 110 22 Z"
+                        fill="url(#mascotBody)" stroke="#185a27" stroke-width="4" />
+                  <!-- Snout highlight -->
+                  <ellipse cx="110" cy="34" rx="22" ry="8" fill="#c8ff96" opacity="0.45" />
+                  <!-- Animated forked tongue -->
+                  <path class="mascot-tongue" d="M110 70 L110 85 M110 83 L105 90 M110 83 L115 90"
+                        fill="none" stroke="#ff385c" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+                  <!-- Blush cheeks -->
+                  <ellipse cx="89" cy="54" rx="6" ry="3.5" fill="#ff7d97" opacity="0.55" />
+                  <ellipse cx="131" cy="54" rx="6" ry="3.5" fill="#ff7d97" opacity="0.55" />
+                  <!-- Nostrils -->
+                  <circle cx="103" cy="59" r="2" fill="#184d23" />
+                  <circle cx="117" cy="59" r="2" fill="#184d23" />
+                  <!-- Cute smile -->
+                  <path d="M98 64 Q110 71 122 64" fill="none" stroke="#184d23" stroke-width="2.5" stroke-linecap="round" />
+                  <!-- Eyes -->
+                  <g class="mascot-eye">
+                    <ellipse cx="96" cy="40" rx="10" ry="11" fill="#ffffff" stroke="#184d23" stroke-width="2.5" />
+                    <circle cx="98" cy="41" r="5.5" fill="#182e1b" />
+                    <circle cx="96" cy="37.5" r="2.6" fill="#ffffff" />
+                    <circle cx="100.5" cy="43.5" r="1.2" fill="#baffcc" />
+                  </g>
+                  <g class="mascot-eye">
+                    <ellipse cx="124" cy="40" rx="10" ry="11" fill="#ffffff" stroke="#184d23" stroke-width="2.5" />
+                    <circle cx="122" cy="41" r="5.5" fill="#182e1b" />
+                    <circle cx="120" cy="37.5" r="2.6" fill="#ffffff" />
+                    <circle cx="124.5" cy="43.5" r="1.2" fill="#baffcc" />
+                  </g>
+                  <!-- Cute little crown leaf -->
+                  <path d="M110 22 C110 10, 122 6, 128 12 C121 18, 114 20, 110 22 Z" fill="#63e25d" stroke="#1a6328" stroke-width="2" />
+                  <path d="M110 22 C108 11, 98 8, 92 14 C98 19, 105 21, 110 22 Z" fill="#8df46c" stroke="#1a6328" stroke-width="2" />
+                </g>
+              </g>
+            </svg>
+          </div>
+          <h1 class="game-title">
+            <span class="title-line title-top">SNAKE</span>
+            <span class="title-line title-bottom">PARADISE</span>
+          </h1>
+        </div>
+
+        <!-- Primary Action -->
+        <button id="playNowBtn" class="btn-play-hero" type="button">
+          <span class="btn-shine"></span>
+          <span class="play-triangle">▶</span>
+          <span>PLAY NOW</span>
+        </button>
+
+        <!-- Quick Difficulty & Mode Selectors -->
+        <div class="quick-selectors glass-card">
+          <div class="selector-group">
+            <span class="selector-label">DIFFICULTY</span>
+            <div class="segmented" id="homeDifficultySeg" role="group" aria-label="Select Difficulty">
+              <button type="button" class="seg-btn" data-difficulty="easy">Easy</button>
+              <button type="button" class="seg-btn active" data-difficulty="medium">Medium</button>
+              <button type="button" class="seg-btn" data-difficulty="hard">Hard</button>
+            </div>
+          </div>
+          <div class="selector-divider"></div>
+          <div class="selector-group">
+            <span class="selector-label">GAME MODE</span>
+            <div class="segmented" id="homeModeSeg" role="group" aria-label="Select Game Mode">
+              <button type="button" class="seg-btn active" data-mode="classic">Classic</button>
+              <button type="button" class="seg-btn" data-mode="endless">Endless</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Feature Navigation Grid -->
+        <nav class="home-menu-grid" aria-label="Game Menus">
+          <button type="button" class="menu-tile glass-btn" data-modal="skinsModal">
+            <span class="tile-emoji">🐍</span>
+            <span class="tile-title">Snake Skins</span>
+            <span class="tile-sub" id="homeSkinSub">Emerald Sprout</span>
+          </button>
+          <button type="button" class="menu-tile glass-btn" data-modal="envModal">
+            <span class="tile-emoji">🌴</span>
+            <span class="tile-title">Worlds</span>
+            <span class="tile-sub" id="homeEnvSub">Jungle</span>
+          </button>
+          <button type="button" class="menu-tile glass-btn" data-modal="scoresModal">
+            <span class="tile-emoji">🏅</span>
+            <span class="tile-title">High Score</span>
+            <span class="tile-sub" id="homeAchSub">0 / 10 Badges</span>
+          </button>
+          <button type="button" class="menu-tile glass-btn" data-modal="settingsModal">
+            <span class="tile-emoji">⚙️</span>
+            <span class="tile-title">Settings</span>
+            <span class="tile-sub">Audio &amp; Controls</span>
+          </button>
+          <button type="button" class="menu-tile glass-btn menu-tile-wide" data-modal="howToModal">
+            <span class="tile-emoji">🎮</span>
+            <span class="tile-title">How to Play</span>
+            <span class="tile-sub">Controls, Fruits &amp; Power-Ups</span>
+          </button>
+        </nav>
+      </div>
+    </section>
+
+    <!-- ============ GAME SCREEN ============ -->
+    <section id="gameScreen" class="screen game-screen" aria-label="Snake Game Arena">
+      <!-- Top HUD -->
+      <header class="game-hud">
+        <div class="hud-left">
+          <div class="hud-stat hud-score-card">
+            <span class="hud-label">SCORE</span>
+            <strong id="hudScore" class="hud-value">0</strong>
+          </div>
+          <div class="hud-stat hud-best-card">
+            <span class="hud-label">BEST</span>
+            <strong id="hudBest" class="hud-value">0</strong>
+          </div>
+          <div class="hud-stat hud-fruits-card">
+            <span class="hud-label">FRUITS</span>
+            <strong id="hudFruits" class="hud-value">0</strong>
+          </div>
+          <div class="hud-stat hud-level-card">
+            <span class="hud-label">LVL</span>
+            <strong id="hudLevel" class="hud-value">1</strong>
+          </div>
+        </div>
+
+        <div class="hud-center-badges" id="activePowerUps" aria-live="polite"></div>
+
+        <div class="hud-right">
+          <div class="hud-mode-tag" id="hudModeTag">Classic · Med</div>
+          <button id="gameMuteBtn" class="icon-btn glass-btn hud-btn" title="Mute / Unmute" aria-label="Toggle Sound">
+            <span class="icon-svg" data-icon="sound-on"></span>
+          </button>
+          <button id="gameRestartBtn" class="icon-btn glass-btn hud-btn" title="Restart (Enter)" aria-label="Restart Game">
+            <span class="icon-svg" data-icon="restart"></span>
+          </button>
+          <button id="gameFullscreenBtn" class="icon-btn glass-btn hud-btn" title="Fullscreen" aria-label="Toggle Fullscreen">
+            <span class="icon-svg" data-icon="fullscreen"></span>
+          </button>
+          <button id="gamePauseBtn" class="icon-btn glass-btn hud-btn pause-accent" title="Pause (Space)" aria-label="Pause Game">
+            <span class="icon-svg" data-icon="pause"></span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Playfield Stage -->
+      <main class="game-stage" id="gameStage">
+        <div class="board-frame" id="boardFrame">
+          <canvas id="gameCanvas" class="game-canvas" aria-label="Snake Paradise Game Board"></canvas>
+
+          <!-- Countdown Overlay -->
+          <div id="countdownOverlay" class="board-overlay countdown-overlay hidden" aria-live="assertive">
+            <div class="countdown-number" id="countdownNumber">3</div>
+            <div class="countdown-sub" id="countdownSub">GET READY!</div>
+          </div>
+
+          <!-- Combo / Event Pill inside board top -->
+          <div id="comboBanner" class="combo-banner hidden" aria-live="polite"></div>
+
+          <!-- Pause Overlay -->
+          <div id="pauseOverlay" class="board-overlay pause-overlay hidden" role="dialog" aria-modal="true" aria-label="Game Paused">
+            <div class="overlay-card glass-card">
+              <div class="overlay-emoji">⏸️</div>
+              <h2 class="overlay-title">PAUSED</h2>
+              <p class="overlay-sub">Take a breath — your snake is waiting!</p>
+              <div class="overlay-actions">
+                <button id="resumeBtn" class="btn-primary btn-lg" type="button">▶ Resume</button>
+                <button id="pauseRestartBtn" class="btn-secondary" type="button">🔄 Restart</button>
+                <button id="pauseMusicBtn" class="btn-secondary" type="button">🎵 Music</button>
+                <button id="pauseSettingsBtn" class="btn-secondary" type="button">⚙️ Settings</button>
+                <button id="pauseHomeBtn" class="btn-ghost" type="button">🏠 Home</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Game Over Overlay -->
+          <div id="gameOverOverlay" class="board-overlay gameover-overlay hidden" role="dialog" aria-modal="true" aria-label="Game Over">
+            <div class="overlay-card glass-card gameover-card">
+              <div class="new-best-ribbon hidden" id="newBestRibbon">✨ NEW BEST SCORE! ✨</div>
+              <div class="gameover-header">
+                <div class="gameover-icon" id="gameOverReasonIcon">😵</div>
+                <h2 class="overlay-title">GAME OVER</h2>
+                <p class="overlay-sub" id="gameOverReason">Bonked into the wall!</p>
+              </div>
+
+              <div class="gameover-stats">
+                <div class="go-stat highlight">
+                  <span class="go-label">SCORE</span>
+                  <strong class="go-value" id="goScore">0</strong>
+                </div>
+                <div class="go-stat">
+                  <span class="go-label">BEST</span>
+                  <strong class="go-value" id="goBest">0</strong>
+                </div>
+                <div class="go-stat">
+                  <span class="go-label">FRUITS</span>
+                  <strong class="go-value" id="goFruits">0</strong>
+                </div>
+                <div class="go-stat">
+                  <span class="go-label">MAX LEN</span>
+                  <strong class="go-value" id="goLength">3</strong>
+                </div>
+              </div>
+
+              <div id="goUnlocks" class="go-unlocks hidden"></div>
+
+              <div class="overlay-actions">
+                <button id="playAgainBtn" class="btn-play-hero btn-play-again" type="button">
+                  <span class="btn-shine"></span>
+                  <span>🔄 PLAY AGAIN</span>
+                </button>
+                <div class="overlay-row">
+                  <button id="goSkinsBtn" class="btn-secondary" type="button">🐍 Skins</button>
+                  <button id="goHomeBtn" class="btn-ghost" type="button">🏠 Home</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Optional Mobile D-Pad -->
+        <div id="mobileDpad" class="mobile-dpad hidden" aria-label="Directional Controls">
+          <button type="button" class="dpad-btn dpad-up" data-dir="up" aria-label="Move Up">▲</button>
+          <button type="button" class="dpad-btn dpad-left" data-dir="left" aria-label="Move Left">◀</button>
+          <div class="dpad-center" aria-hidden="true"></div>
+          <button type="button" class="dpad-btn dpad-right" data-dir="right" aria-label="Move Right">▶</button>
+          <button type="button" class="dpad-btn dpad-down" data-dir="down" aria-label="Move Down">▼</button>
+        </div>
+      </main>
+    </section>
+
+    <!-- ============ MODALS ============ -->
+
+    <!-- Snake Skins Modal -->
+    <div id="skinsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="skinsModalTitle">
+      <div class="modal-card glass-card modal-wide">
+        <div class="modal-header">
+          <h2 id="skinsModalTitle">🐍 Snake Skins</h2>
+          <button type="button" class="modal-close" data-close-modal aria-label="Close">✕</button>
+        </div>
+        <div class="skin-preview-box">
+          <canvas id="skinPreviewCanvas" width="460" height="140"></canvas>
+          <div class="skin-preview-info">
+            <h3 id="previewSkinName">Emerald Sprout</h3>
+            <p id="previewSkinDesc">The lively guardian of Snake Paradise.</p>
+          </div>
+        </div>
+        <div id="skinsGrid" class="cards-grid skins-grid"></div>
+      </div>
+    </div>
+
+    <!-- Environments / Worlds Modal -->
+    <div id="envModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="envModalTitle">
+      <div class="modal-card glass-card modal-wide">
+        <div class="modal-header">
+          <h2 id="envModalTitle">🌍 Unlockable Worlds</h2>
+          <button type="button" class="modal-close" data-close-modal aria-label="Close">✕</button>
+        </div>
+        <p class="modal-intro">Each world transforms the scenery, board, music vibe, and animated particles!</p>
+        <div id="envGrid" class="cards-grid env-grid"></div>
+      </div>
+    </div>
+
+    <!-- High Scores & Achievements Modal -->
+    <div id="scoresModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="scoresModalTitle">
+      <div class="modal-card glass-card modal-wide">
+        <div class="modal-header">
+          <h2 id="scoresModalTitle">🏅 High Scores &amp; Achievements</h2>
+          <button type="button" class="modal-close" data-close-modal aria-label="Close">✕</button>
+        </div>
+
+        <div class="tabs">
+          <button type="button" class="tab-btn active" data-tab="recordsTab">Best Scores</button>
+          <button type="button" class="tab-btn" data-tab="achievementsTab">Achievements</button>
+          <button type="button" class="tab-btn" data-tab="statsTab">Stats</button>
+        </div>
+
+        <div id="recordsTab" class="tab-panel active"></div>
+        <div id="achievementsTab" class="tab-panel"></div>
+        <div id="statsTab" class="tab-panel"></div>
+      </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+      <div class="modal-card glass-card">
+        <div class="modal-header">
+          <h2 id="settingsModalTitle">⚙️ Settings</h2>
+          <button type="button" class="modal-close" data-close-modal aria-label="Close">✕</button>
+        </div>
+
+        <div class="settings-list">
+          <div class="setting-row">
+            <div class="setting-info">
+              <span class="setting-title">🎵 Background Music</span>
+              <span class="setting-desc" id="settingsTrackName">Original Paradise</span>
+            </div>
+            <div class="setting-control slider-control">
+              <input type="range" id="musicVolumeSlider" min="0" max="100" value="45" />
+              <button type="button" id="musicMuteToggle" class="mini-toggle" title="Mute Music">ON</button>
+              <button type="button" id="openMusicFromSettings" class="mini-pick-btn" title="Change Music Track">Tracks</button>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <span class="setting-title">🔊 Sound Effects</span>
+              <span class="setting-desc">Fruit pops, power-ups &amp; alerts</span>
+            </div>
+            <div class="setting-control slider-control">
+              <input type="range" id="sfxVolumeSlider" min="0" max="100" value="75" />
+              <button type="button" id="sfxMuteToggle" class="mini-toggle" title="Mute SFX">ON</button>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <span class="setting-title">🕹️ On-Screen D-Pad</span>
+              <span class="setting-desc">Show touch buttons during play</span>
+            </div>
+            <div class="setting-control">
+              <div class="segmented small" id="dpadModeSeg">
+                <button type="button" class="seg-btn" data-dpad="auto">Auto</button>
+                <button type="button" class="seg-btn" data-dpad="on">On</button>
+                <button type="button" class="seg-btn" data-dpad="off">Off</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <span class="setting-title">📳 Vibration Feedback</span>
+              <span class="setting-desc">Subtle haptics on supported phones</span>
+            </div>
+            <div class="setting-control">
+              <button type="button" id="vibrationToggle" class="switch-btn on" role="switch" aria-checked="true">
+                <span class="switch-thumb"></span>
+              </button>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <span class="setting-title">▦ Subtle Grass Grid</span>
+              <span class="setting-desc">Alternating meadow tile pattern</span>
+            </div>
+            <div class="setting-control">
+              <button type="button" id="gridToggle" class="switch-btn on" role="switch" aria-checked="true">
+                <span class="switch-thumb"></span>
+              </button>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <span class="setting-title">⚡ Performance Mode</span>
+              <span class="setting-desc">Lighter FX for older mobile devices</span>
+            </div>
+            <div class="setting-control">
+              <button type="button" id="perfToggle" class="switch-btn" role="switch" aria-checked="false">
+                <span class="switch-thumb"></span>
+              </button>
+            </div>
+          </div>
+
+          <div class="setting-row danger-row">
+            <div class="setting-info">
+              <span class="setting-title">🗑️ Reset Saved Data</span>
+              <span class="setting-desc">Clears scores, unlocks &amp; settings</span>
+            </div>
+            <div class="setting-control">
+              <button type="button" id="resetDataBtn" class="btn-danger-sm">Reset</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Music Picker Modal -->
+    <div id="musicModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="musicModalTitle">
+      <div class="modal-card glass-card modal-wide">
+        <div class="modal-header">
+          <h2 id="musicModalTitle">🎵 Music Jukebox</h2>
+          <button type="button" class="modal-close" data-close-modal aria-label="Close">✕</button>
+        </div>
+        <p class="modal-intro">Keep the <strong>Original Paradise</strong> tune or switch between original acoustic, Himalayan folk, and South Asian grooves — or play any audio file from your own device!</p>
+
+        <!-- Custom Persistent Local Audio Library -->
+        <div class="custom-audio-box">
+          <div class="custom-audio-info">
+            <span class="custom-audio-icon">📂</span>
+            <div>
+              <strong>Save Your Own Songs</strong>
+              <small id="customTrackStatus">Saved permanently in this browser (MP3, M4A, WAV, OGG)</small>
+            </div>
+          </div>
+          <div class="custom-audio-actions">
+            <input type="file" id="customAudioInput" accept="audio/*" multiple hidden />
+            <button type="button" id="uploadAudioBtn" class="btn-primary btn-sm">+ Add Songs</button>
+          </div>
+        </div>
+
+        <div class="tabs music-cats" id="musicCatTabs">
+          <button type="button" class="tab-btn active" data-cat="All">All</button>
+          <button type="button" class="tab-btn" data-cat="MySongs">My Songs</button>
+          <button type="button" class="tab-btn" data-cat="Original">Original</button>
+          <button type="button" class="tab-btn" data-cat="Acoustic">Acoustic</button>
+          <button type="button" class="tab-btn" data-cat="Himalayan">Himalayan</button>
+          <button type="button" class="tab-btn" data-cat="Desi">Desi</button>
+        </div>
+
+        <div id="musicGrid" class="music-grid"></div>
+      </div>
+    </div>
+
+    <!-- How To Play Modal -->
+    <div id="howToModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="howToModalTitle">
+      <div class="modal-card glass-card modal-wide">
+        <div class="modal-header">
+          <h2 id="howToModalTitle">🎮 How to Play</h2>
+          <button type="button" class="modal-close" data-close-modal aria-label="Close">✕</button>
+        </div>
+
+        <div class="howto-grid">
+          <div class="howto-section">
+            <h3>⌨️ Laptop &amp; Desktop</h3>
+            <ul class="key-list">
+              <li><kbd>↑ ↓ ← →</kbd> or <kbd>W A S D</kbd> — Steer snake</li>
+              <li><kbd>Space</kbd> — Pause / Resume</li>
+              <li><kbd>Enter</kbd> — Start / Restart</li>
+            </ul>
+          </div>
+          <div class="howto-section">
+            <h3>📱 Mobile &amp; Tablet</h3>
+            <ul class="key-list">
+              <li><strong>Swipe</strong> anywhere on the board to turn</li>
+              <li>Optional <strong>D-Pad</strong> (enable in Settings)</li>
+              <li>Supports both portrait &amp; landscape play</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="howto-section">
+          <h3>🍎 Juicy Fruits &amp; Points</h3>
+          <div id="fruitLegend" class="fruit-legend"></div>
+        </div>
+
+        <div class="howto-section">
+          <h3>⚡ Special Power-Ups</h3>
+          <div class="powerup-legend">
+            <div class="pu-item"><span class="pu-badge pu-double">2×</span><div><strong>Double Points</strong><small>2× score on all fruits for 8s</small></div></div>
+            <div class="pu-item"><span class="pu-badge pu-slow">🐢</span><div><strong>Slow Motion</strong><small>Smooth relaxed speed for 7s</small></div></div>
+            <div class="pu-item"><span class="pu-badge pu-shield">🛡️</span><div><strong>Bubble Shield</strong><small>Blocks 1 wall or tail crash!</small></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notifications Container -->
+    <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+  </div>
+
+  <!-- Scripts (classic ordered modules so it works both via http:// and direct file://) -->
+  <script src="js/config.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/art.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/ui.js"></script>
+</body>
+</html>
